@@ -1,12 +1,18 @@
-# Move a local Codex thread into a child project on Windows
+# Move a local Codex thread between projects on Windows
 
-[中文指南](README.md) · [Protocol examples](docs/protocol.md) · [Offline verifier](history_signature.py) · [MIT](LICENSE)
+[中文指南](README.md) · [Field reports](docs/cases.en.md) · [Protocol examples](docs/protocol.md) · [Offline demo](demo.py) · [MIT](LICENSE)
 
 Suppose a conversation started in `C:\Lab` and its files now live in `C:\Lab\Atlas`. Moving the conversation in the sidebar asks to add the entire parent folder to Atlas. How can you keep the original thread and its history without adding that folder?
 
-We tested the sequence below on a disposable thread and a long-running thread. Both reopened in the child directory with the same ID, matching message history at the cutoff, and the expected project guidance. The destination project's folder list stayed unchanged.
+## Choose a starting point
 
-> **Tested scope** — Windows, CLI `0.180.0-alpha.5`, one local environment, existing child project, neither directory in Git. We did not test sibling folders, other drives, remote hosts, Git worktrees, multiple environments, running services or a full desktop restart. This community guide uses version-sensitive interfaces. Rehearse on a disposable thread first.
+| Symptom | First check | Evidence |
+|---|---|---|
+| Moving into a child project prompts for the parent folder | Persist the directory before changing membership in steps 4–5 | Both a disposable and a long-running thread passed in-thread checks |
+| `Get-Location` looks right but an old junction remains | [Case A](docs/cases.en.md#alias) · runtime roots and project IDs | External verification only |
+| The files already live in another directory tree | [Case B](docs/cases.en.md#branches) · services and instruction discovery | Original thread ran in the target with its guidance |
+
+All cases used one Windows machine, one drive, one `local` environment and existing destinations. See [tested CLI builds](docs/cases.en.md). Other drives, remote hosts, multiple environments, switching Git worktrees and full desktop restarts remain untested. These experimental interfaces can change. Rehearse on a disposable thread first.
 
 You need an external operator with the listed desktop tools and an App Server client. If your version has a native operation covering all acceptance checks, prefer it. This procedure moves no files and does not edit session storage. The Python utility only computes offline fingerprints.
 
@@ -17,6 +23,7 @@ You need an external operator with the listed desktop tools and an App Server cl
 | Is it the original conversation? | Host, full ID, turn index and message fingerprints |
 | Which project owns it? | Desktop `list_threads.projectId`, including pinned threads |
 | Which folders are attached? | Both projects' `list_projects.rootPaths` |
+| Which roots survived? | `runtimeWorkspaceRoots` and local environment roots on a fresh resume without overrides |
 | Where do commands start? | Fresh `thread/resume` without overrides, local environment, then `Get-Location` |
 | Did project guidance load? | `instructionSources` and instructions received before any file read |
 
@@ -48,7 +55,7 @@ Resume by ID without a cwd override or a new message. Check the worksheet agains
 
 Reconfirm identity, idle status and the last turn. Send the [settings request](docs/protocol.md#update) once. It sets the top-level cwd, local cwd and local runtime roots together. An immediate read may mix old and new fields. Poll with fresh IDs, for example every 400 ms for up to six seconds. On timeout investigate before writing again. [Readback issue](https://github.com/openai/codex/issues/63337)
 
-Exit your server and start a fresh one. Read and resume without directory overrides. Require matching cwd values and no old parent in the roots. A regenerated thread-specific visualization folder should be identified separately and kept out of project sources. Verify instruction sources, history and saved settings. Close your instance and check again from the desktop.
+Exit your server and start a fresh one. Read and resume **omitting both `cwd` and `runtimeWorkspaceRoots`**. Verify both cwd values, both root lists, instruction sources, history and saved settings. If the old junction persists, review the [stale root conditions](docs/protocol.md#stale-root). Identify and retain any existing thread-specific visualization folder separately from project sources. Close your instance and check again from the desktop.
 
 ## 5 · Change project membership
 
@@ -68,15 +75,17 @@ Exit your server and start a fresh one. Read and resume without directory overri
 
 ## 7 · Verify twice
 
-From outside, compare the complete index, fingerprints, settings, source folders, default paths and instruction sources. Check visibility and pin state. Exit your child processes. Ask the user to open the original conversation and send this prompt.
+From outside, compare the full index, fingerprints, settings, membership, source folders, default paths and instruction sources. Check services, visibility and pin order. Restore the pin if authorized. Exit your child processes. The user or an explicitly authorized operator can send this prompt to the original thread. If no new turn is allowed, record external verification only.
 
-> Before opening any AGENTS.md, identify one distinctive project rule you received automatically. Say if none appeared. Run Get-Location alone without a workdir override or directory change. Report the initial path and thread ID, and check continuity with our previous work.
+> Before opening any AGENTS.md, identify one distinctive project rule you received automatically. Say if none appeared. Run Get-Location alone without a workdir override or directory change. Report the initial path, thread ID if available and where we left off. Leave the work paused.
 
-Check the command's actual cwd. After a new turn starts, compare just the original prefix through the recorded last turn. Fingerprints cannot certify tools, attachment files, model state or omitted history.
+Check the command's actual cwd. Verify that any new turn is the authorized check before comparing the original history through the recorded last turn. Fingerprints cannot certify tools, attachment files, model state or omitted history.
 
 ## Try the verifier
 
 Python 3.10+, standard library only. From the repository root in PowerShell, run these commands with synthetic input.
+
+Run `python -B demo.py` to see how a new verification turn and an edit to an older message affect the comparison. The demo uses built-in samples and requires no Codex installation.
 
 ```powershell
 python -B -m unittest -v

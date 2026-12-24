@@ -45,7 +45,7 @@ Inspect `result.cwd`, `result.thread.id`, `result.thread.status`, `result.thread
 <a id="update"></a>
 ## Settings · 仅在预检通过后写入
 
-**This replaces the environment selection.** One local environment and one intended project root only. Confirm that each `<TARGET_DIR>` resolves to the same absolute directory. Example JSON string `"C:\\Lab\\Atlas"`. Do not drop custom roots. 此请求会替换环境选择，存在额外用户目录时停止。
+**This replaces the environment selection.** One local environment and one intended project root only. Confirm that each `<TARGET_DIR>` resolves to the same absolute directory. Example JSON string `"C:\\Lab\\Atlas"`. For a verified existing thread-specific visualization directory, preserve its exact path as a second array entry. Stop on extra user roots or unfamiliar paths. 此请求会替换环境选择。若原本另有已核实的本线程可视化目录，在数组中保留其原路径。遇到其他用户目录或不明路径先停。
 
 ```json
 {"jsonrpc":"2.0","id":4,"method":"thread/settings/update","params":{"threadId":"<THREAD_ID>","cwd":"<TARGET_DIR>","environments":[{"environmentId":"local","cwd":"<TARGET_DIR>","runtimeWorkspaceRoots":["<TARGET_DIR>"]}]}}
@@ -56,6 +56,21 @@ Read back with a fresh ID on every poll. Compare top-level and environment field
 ```json
 {"jsonrpc":"2.0","id":5,"method":"thread/read","params":{"threadId":"<THREAD_ID>","includeTurns":false}}
 ```
+
+<a id="stale-root"></a>
+## Conditional fallback · 仅处理已确认的旧联接残留
+
+In [case A](cases.en.md#alias), both cwd values were correct but a fresh resume still listed a redundant junction. Skip this step if the roots already match. Verify the installed `ThreadResumeParams` schema, authorization, idle status, ID, unchanged history and the original root list. Exit the previous instance. In a fresh initialized instance, use this **write** only if the intended complete list is exactly the physical project directory plus the existing visualization directory for this thread.
+
+[案例 A](cases.md#alias)中，两处 cwd 都正确，但独立恢复仍带旧联接。根目录已正确就跳过。核对本机协议、授权、空闲状态、身份、末轮、历史及原根目录后，关闭旧实例。下面的恢复请求会**替换完整运行根目录列表**。仅在目标恰好是工程真实目录和原有的本线程可视化目录时使用。不要猜测第二条路径或照抄到其他线程。
+
+```json
+{"jsonrpc":"2.0","id":6,"method":"thread/resume","params":{"threadId":"<THREAD_ID>","runtimeWorkspaceRoots":["<TARGET_DIR>","<EXISTING_THREAD_VISUALIZATION_DIR>"]}}
+```
+
+Close that instance. Initialize another one and repeat [the baseline read and plain resume](#server) with **both override keys absent**. If either root list is wrong, any setting changed unexpectedly or history differs, stop before detaching. The response to the override alone cannot prove persistence.
+
+关闭本次实例，再从全新实例执行[无覆盖读取与恢复](#server)，请求中完全省略 `cwd` 和 `runtimeWorkspaceRoots`。复查顶层和 local 两处根目录、设置与历史。仅覆盖请求当次返回正确不足以证明持久化。未通过先停，保留原归属。
 
 <a id="detach"></a>
 ## Desktop · 解除旧项目归属

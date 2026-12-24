@@ -2,8 +2,10 @@ import contextlib
 import io
 import json
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
+import demo
 import history_signature as hs
 
 
@@ -80,6 +82,37 @@ class HistorySignatureTests(unittest.TestCase):
             self.assertEqual(hs.main(), 2)
         self.assertEqual(out.getvalue(), "")
         self.assertNotIn(secret, err.getvalue())
+
+
+class HandoffDemoTests(unittest.TestCase):
+    def setUp(self):
+        self.before = demo.sample()
+        self.after = deepcopy(self.before)
+        self.after["turns"].append({"id": "check", "status": "completed", "items": []})
+
+    def test_known_followup(self):
+        self.assertEqual(demo.compare(self.before, self.after, "check"),
+                         "original history matches")
+
+    def test_rejects_wrong_thread(self):
+        self.after["id"] = "other"
+        self.assertEqual(demo.compare(self.before, self.after, "check"), "different thread")
+
+    def test_rejects_edit_or_status_change(self):
+        for field in ("items", "status"):
+            with self.subTest(field=field):
+                changed = deepcopy(self.after)
+                changed["turns"][0][field] = [] if field == "items" else "interrupted"
+                self.assertEqual(demo.compare(self.before, changed, "check"),
+                                 "original history changed")
+
+    def test_rejects_unexpected_suffix_or_reordering(self):
+        a, b, c = self.after["turns"]
+        for turns in ([a, b], [a, c], [b, a, c], [a, b, c, c],
+                      [a, b, dict(c, id="other")], [a, b, dict(c, status="inProgress")]):
+            with self.subTest(ids=[t["id"] for t in turns]):
+                self.assertEqual(demo.compare(self.before, dict(self.after, turns=turns), "check"),
+                                 "unexpected turn sequence")
 
 
 if __name__ == "__main__":
