@@ -1,6 +1,6 @@
 # One thread, three directory changes
 
-[Guide](../README.en.md) · [中文](cases.md) · [Protocol](protocol.md)
+[Guide](../README.en.md) · [中文](cases.md) · [Protocol](protocol.md) · [Editing AGENTS.md after migration](instructions.en.md)
 
 Start with two questions. **Where are the files? Where will the first command run when the thread reopens?** In every case the files were already in place. Paths, names and diagrams are synthetic. The checks below reflect observed results.
 

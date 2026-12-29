@@ -11,6 +11,7 @@ Suppose a conversation started in `C:\Lab` and its files now live in `C:\Lab\Atl
 | Moving into a child project prompts for the parent folder | Persist the directory before changing membership in steps 4–5 | Both a disposable and a long-running thread passed in-thread checks |
 | `Get-Location` looks right but an old junction remains | [Case A](docs/cases.en.md#alias) · runtime roots and project IDs | External verification only |
 | The files already live in another directory tree | [Case B](docs/cases.en.md#branches) · services and instruction discovery | Original thread ran in the target with its guidance |
+| The directory is correct but old rules persist after an `AGENTS.md` edit | [Compare the original thread, fresh input and compacted history](docs/instructions.en.md) | Both threads eventually retained the revision. The refresh trigger remains unknown |
 
 All cases used one Windows machine, one drive, one `local` environment and existing destinations. See [tested CLI builds](docs/cases.en.md). Other drives, remote hosts, multiple environments, switching Git worktrees and full desktop restarts remain untested. These experimental interfaces can change. Rehearse on a disposable thread first.
 
@@ -25,7 +26,7 @@ You need an external operator with the listed desktop tools and an App Server cl
 | Which folders are attached? | Both projects' `list_projects.rootPaths` |
 | Which roots survived? | `runtimeWorkspaceRoots` and local environment roots on a fresh resume without overrides |
 | Where do commands start? | Fresh `thread/resume` without overrides, local environment, then `Get-Location` |
-| Did project guidance load? | `instructionSources` and instructions received before any file read |
+| Which revision loaded? | Use `instructionSources` for provenance. Check the actual text and ending in the original thread separately |
 
 A direct project move still requested the old folder **after** the cwd had changed. The sequence that worked was to verify the saved directory, detach the thread, verify the intermediate state, then join the destination. These steps are not atomic. Stop before any write if a temporarily projectless thread is unacceptable.
 
@@ -78,6 +79,8 @@ Exit your server and start a fresh one. Read and resume **omitting both `cwd` an
 From outside, compare the full index, fingerprints, settings, membership, source folders, default paths and instruction sources. Check services, visibility and pin order. Restore the pin if authorized. Exit your child processes. The user or an explicitly authorized operator can send this prompt to the original thread. If no new turn is allowed, record external verification only.
 
 > Before opening any AGENTS.md, identify one distinctive project rule you received automatically. Say if none appeared. Run Get-Location alone without a workdir override or directory change. Report the initial path, thread ID if available and where we left off. Leave the work paused.
+
+After a recent edit, history alone may explain accurate recall. Use the [instruction revision checks](docs/instructions.en.md) before reading the file explicitly. Check for stale guidance before repeating migration.
 
 Check the command's actual cwd. Verify that any new turn is the authorized check before comparing the original history through the recorded last turn. Fingerprints cannot certify tools, attachment files, model state or omitted history.
 

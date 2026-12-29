@@ -1,6 +1,6 @@
 # 同一个对话，三种目录变化
 
-[中文指南](../README.md) · [English](cases.en.md) · [协议示例](protocol.md)
+[中文指南](../README.md) · [English](cases.en.md) · [协议示例](protocol.md) · [迁移后改了 AGENTS.md](instructions.md)
 
 先问两个问题。**文件现在在哪里？重新打开原对话后，第一条命令又会在哪里执行？** 三次迁移时文件都已经就位。下面只讨论如何让原对话跟上工程。路径、名称和图示均为合成示例，结果来自实际核验。
 
